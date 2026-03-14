@@ -1,0 +1,38 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  setup-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. جلب الكود من المستودع
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # مهم جداً لتتمكن GitLeaks من فحص تاريخ التعديلات بالكامل
+
+      # 2. فحص تسريب الأسرار (GitLeaks Pipeline Step)
+      - name: Run GitLeaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 3. اختبار وهمي (Placeholder Test)
+      - name: Run Tests
+        run: |
+          echo "Starting tests..."
+          python3 -c "assert True"
+          echo "Test passed!"
+
+      # 4. خطوات البناء والنشر الوهمية (Placeholder Build & Deploy)
+      - name: Build Application
+        run: echo "Building..."
+
+      - name: Deploy Application
+        run: echo "Deploying..."
